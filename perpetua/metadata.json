@@ -1,0 +1,6 @@
+{
+  "name": "Empire Forge",
+  "description": "Multiplayer modern warfare strategy game where players spawn onto a shared world map, build cities and province towns, form alliances, and wage war in real time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
