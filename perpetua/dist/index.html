@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Empire Forge - Modern Strategy</title>
+  <meta name="description" content="Multiplayer modern warfare strategy game where players spawn onto a shared world map, build cities and province towns, form alliances, and wage war in real time.">
+  <meta property="og:title" content="Empire Forge - Modern Strategy">
+  <meta property="og:description" content="Multiplayer modern warfare strategy game where players spawn onto a shared world map, build cities and province towns, form alliances, and wage war in real time.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" crossorigin href="./assets/index-jGqDttdp.css">
+</head>
+<body>
+  <div class="app-container">
+    <div class="top-bar">
+      <div class="resource-group">
+        <div class="res gold"><div class="res-main">Gold: <span id="res-gold">0</span></div><div class="res-rate" id="res-gold-rate">+0</div></div>
+        <div class="res"><div class="res-main">Oil: <span id="res-oil">0</span></div><div class="res-rate" id="res-oil-rate">+0</div></div>
+        <div class="res"><div class="res-main">Iron: <span id="res-iron">0</span></div><div class="res-rate" id="res-iron-rate">+0</div></div>
+        <div class="res"><div class="res-main">Coal: <span id="res-coal">0</span></div><div class="res-rate" id="res-coal-rate">+0</div></div>
+        <div class="res"><div class="res-main">Bauxite: <span id="res-bauxite">0</span></div><div class="res-rate" id="res-bauxite-rate">+0</div></div>
+        <div class="res"><div class="res-main">Silica: <span id="res-silica">0</span></div><div class="res-rate" id="res-silica-rate">+0</div></div>
+        <div class="res"><div class="res-main">Wood: <span id="res-wood">0</span></div><div class="res-rate" id="res-wood-rate">+0</div></div>
+        <div class="res upkeep"><div class="res-main">Upkeep: <span id="res-upkeep">0</span></div></div>
+      </div>
+      <div class="flex-row">
+        <div class="tax-display">Tax: <span id="tax-val">30</span>% <span id="tax-btns"><button class="btn small" onclick="adjustTax(-5)">-5</button><button class="btn small" onclick="adjustTax(5)">+5</button></span> <span class="text-muted" id="tax-cd"></span></div>
+        <div class="turn-display">Turn <span id="turn-val">1</span></div>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-btn active" data-target="view-cities">Cities</button>
+      <button class="nav-btn" data-target="view-production">Production</button>
+      <button class="nav-btn" data-target="view-military">Military</button>
+      <button class="nav-btn" data-target="view-trades">Trades</button>
+      <button class="nav-btn" data-target="view-research">Research</button>
+      <button class="nav-btn" data-target="view-alliance">Alliance</button>
+      <button class="nav-btn" data-target="view-map">World Map</button>
+      <button class="nav-btn" data-target="view-log">Chronicle</button>
+    </div>
+
+    <div class="main-content">
+      <div id="view-cities" class="view active">
+        <div class="flex-between" style="margin-bottom:10px;">
+          <h2>City Management</h2>
+          <button class="btn primary" onclick="openFoundCityModal()" id="found-city-btn">Found New City</button>
+        </div>
+        <div class="flex-row" id="city-selector" style="margin-bottom:10px;"></div>
+        <div id="active-city-header" style="margin-bottom:10px;"></div>
+        <div id="city-warning"></div>
+        <div class="plots-grid" id="plots-container"></div>
+        <div id="province-container"></div>
+      </div>
+
+      <div id="view-production" class="view">
+        <h2>Industrial Production</h2>
+        <p class="text-muted" style="margin-bottom:10px;">Refine raw resources into materials, then manufacture military equipment.</p>
+        <div class="sub-tabs">
+          <button class="sub-tab active" onclick="setProdTab('refine')" id="prod-tab-refine">Refining</button>
+          <button class="sub-tab" onclick="setProdTab('materials')" id="prod-tab-materials">Materials</button>
+          <button class="sub-tab" onclick="setProdTab('equipment')" id="prod-tab-equipment">Equipment</button>
+          <button class="sub-tab" onclick="setProdTab('ammo')" id="prod-tab-ammo">Ammunition</button>
+        </div>
+        <div id="prod-subview"></div>
+      </div>
+
+      <div id="view-military" class="view">
+        <h2>Military Command</h2>
+        <div class="sub-tabs">
+          <button class="sub-tab active" onclick="setMilTab('overview')" id="mil-tab-overview">Overview</button>
+          <button class="sub-tab" onclick="setMilTab('production')" id="mil-tab-production">Unit Production</button>
+          <button class="sub-tab" onclick="setMilTab('commanders')" id="mil-tab-commanders">Commanders</button>
+          <button class="sub-tab" onclick="setMilTab('attack')" id="mil-tab-attack">Launch Attack</button>
+          <button class="sub-tab" onclick="setMilTab('diplo')" id="mil-tab-diplo">Diplomatic Units</button>
+        </div>
+        <div id="mil-subview"></div>
+      </div>
+
+      <div id="view-trades" class="view">
+        <h2>Trade &amp; Commerce</h2>
+        <div class="sub-tabs">
+          <button class="sub-tab active" onclick="setTradeTab('hubs')" id="trade-tab-hubs">Trade Hubs</button>
+          <button class="sub-tab" onclick="setTradeTab('fleet')" id="trade-tab-fleet">Cargo Fleet</button>
+        </div>
+        <div id="trade-subview"></div>
+      </div>
+
+      <div id="view-research" class="view">
+        <h2>Research &amp; Development <span id="research-queue-badge" class="queue-badge">Queue: 0/2</span></h2>
+        <div class="sub-tabs" style="margin-bottom:10px;" id="research-tabs-container"></div>
+        <div id="research-subview-tree"><div id="research-tree-container"></div></div>
+        <div id="research-subview-overview" style="display:none;">
+          <div id="research-active-queue"></div>
+          <h3 style="margin-top:12px;margin-bottom:6px;">Recent Completed</h3>
+          <div id="research-recent-completed"></div>
+        </div>
+      </div>
+
+      <div id="view-alliance" class="view">
+        <h2>Alliance &amp; Diplomacy</h2>
+        <div id="alliance-container"></div>
+      </div>
+
+      <div id="view-map" class="view">
+        <div class="flex-between" style="margin-bottom:10px;">
+          <h2>World Map</h2>
+          <div class="flex-row">
+            <button class="btn primary" onclick="setMapTab('area')" id="map-tab-area">Area Map</button>
+            <button class="btn" onclick="setMapTab('strategic')" id="map-tab-strategic">Strategical Map</button>
+            <button class="btn" id="map-dots-btn" onclick="toggleDots()">Hide Cities</button>
+            <button class="btn" onclick="centerOnCity()">Center on City</button>
+          </div>
+        </div>
+        <div class="map-container" id="map-container"></div>
+        <div class="text-muted" style="margin-top:4px;" id="map-hint">Drag to move. Scroll to zoom. Click a square for actions.</div>
+        <div style="margin-top:2px;font-size:12px;color:#eab308;" id="map-coords">Square: -</div>
+      </div>
+
+      <div id="view-log" class="view">
+        <h2>Chronicle</h2>
+        <div class="log-box" id="log-box"></div>
+      </div>
+    </div>
+
+    <div class="flex-row" style="justify-content:flex-end;margin-top:10px;">
+      <button class="btn success" id="next-turn-btn" style="padding:8px 30px;font-size:14px;">End Turn</button>
+    </div>
+  </div>
+
+  <!-- GAME MODALS -->
+  <div class="modal-overlay" id="build-modal">
+    <div class="modal">
+      <div class="modal-header"><h3>Construct Building</h3><button class="modal-close" onclick="closeModal('build-modal')">[X]</button></div>
+      <div class="modal-body" id="build-modal-options"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="found-city-modal">
+    <div class="modal">
+      <div class="modal-header"><h3>Found New City</h3><button class="modal-close" onclick="closeModal('found-city-modal')">[X]</button></div>
+      <div class="modal-body">
+        <label>City Name: <input type="text" id="new-city-name" maxlength="30" style="width:100%;"></label>
+        <div class="flex-row" style="margin-top:8px;">
+          <label>X: <input type="number" id="new-city-x" min="-67" max="67" value="0"></label>
+          <label>Y: <input type="number" id="new-city-y" min="-90" max="90" value="0"></label>
+        </div>
+        <div class="text-muted">The map centre is (0, 0). X runs -67..67 (west to east), Y runs -90..90 (south to north). Cities need a free land square outside existing provinces. Tip: you can also click any land square on the Area Map.</div>
+        <div class="text-red" style="margin-top:10px;font-size:11px;" id="found-city-cost-label">Cost: 0g</div>
+        <button class="btn primary" style="margin-top:10px;" onclick="confirmFoundCity()">Found City</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="establish-town-modal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header"><h3>Establish Province Town</h3><button class="modal-close" onclick="closeModal('establish-town-modal')">[X]</button></div>
+      <div class="modal-body">
+        <div id="est-town-parent" class="text-muted"></div>
+        <label>Town Name: <input type="text" id="est-town-name" maxlength="24" style="width:100%;margin-top:4px;"></label>
+        <label>Select Owned Square in 7x7 Province:<select id="est-town-square" style="width:100%;margin-top:4px;"></select></label>
+        <div id="est-town-note" class="text-muted" style="font-size:11px;"></div>
+        <div class="text-gold" style="font-size:11px;">Cost: 400 Gold, 100 Wood (7 Town Building Plots)</div>
+        <button class="btn primary" onclick="confirmEstablishTown()">Establish Town</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="role-modal">
+    <div class="modal">
+      <div class="modal-header"><h3>Manage Role</h3><button class="modal-close" onclick="closeModal('role-modal')">[X]</button></div>
+      <div class="modal-body">
+        <label>Role Name: <input type="text" id="role-modal-name" maxlength="24" style="width:100%;"></label>
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">
+          <label><input type="checkbox" id="perm-invite"> Invite</label>
+          <label><input type="checkbox" id="perm-diplo"> Diplomacy</label>
+          <label><input type="checkbox" id="perm-kick"> Kick</label>
+          <label><input type="checkbox" id="perm-manage"> Manage</label>
+        </div>
+        <button class="btn success" style="margin-top:10px;" onclick="saveRole()">Save Role</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="town-menu-modal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header"><h3 id="town-menu-title">Square</h3><button class="modal-close" onclick="closeModal('town-menu-modal')">[X]</button></div>
+      <div class="modal-body" id="town-menu-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirm-modal" style="z-index:2000;">
+    <div class="modal dialog-modal">
+      <div class="modal-header"><h3 id="confirm-modal-title">Confirm Action</h3><button class="modal-close" id="confirm-close">[X]</button></div>
+      <div class="modal-body">
+        <div id="confirm-modal-msg" style="line-height:1.45;"></div>
+        <div class="flex-row" style="justify-content:flex-end;margin-top:8px;">
+          <button class="btn" id="confirm-cancel">Cancel</button>
+          <button class="btn primary" id="confirm-ok">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="./map-data.js"></script>
+  <script src="./game.js"></script>
+  <script src="./multiplayer.js"></script>
+</body>
+</html>
